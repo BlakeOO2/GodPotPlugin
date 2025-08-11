@@ -1,17 +1,56 @@
 package com.SmokeyMC;
 
+import com.SmokeyMC.commands.godPotCommand;
+import com.SmokeyMC.gui.PotionToggleGUI;
+import com.SmokeyMC.listeners.GuiListener;
+import com.SmokeyMC.listeners.joinLeaveListener;
+import org.bukkit.plugin.java.JavaPlugin;
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+public class Main extends JavaPlugin {
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+    private PotionToggleGUI potionToggleGUI;
+    private GuiListener guiListener;
+    private static Main instance;
+
+
+    public void onEnable(){
+        this.instance =  this;
+        this.potionToggleGUI = new PotionToggleGUI(this);
+        this.guiListener = new GuiListener(this);
+        registerCommand();
+        registerListener();
+    }
+
+    public void onDisable(){
+
+    }
+
+    public void onReload(){
+
+    }
+
+    private void registerCommand(){
+        getCommand("godpot").setExecutor(new godPotCommand(this));
+    }
+
+    private void registerListener(){
+        getServer().getPluginManager().registerEvents(new GuiListener(this), this);
+        getServer().getPluginManager().registerEvents(new joinLeaveListener(), this);
+    }
+    public void debug(String message){
+        if(getConfig().getBoolean("debug")){
+            getLogger().info("[Debug]"+ message);
         }
     }
+
+    public PotionToggleGUI getPotionToggleGUI(){
+        return this.potionToggleGUI;
+    }
+
+    public static Main getInstance() {
+        return instance;
+    }
+
 }
